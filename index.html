@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project COOP - 統合ポータル</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 共通スタイル */
+        :root {
+            --primary-color: #3498db;
+            --success-color: #2ecc71;
+            --bg-color: #f5f7fa;
+            --text-color: #333;
+        }
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        body { 
+            font-family: 'Noto Sans JP', sans-serif; 
+            background-color: #e9ecef; 
+            display: flex; 
+            justify-content: center; 
+            min-height: 100vh; 
+        }
+        
+        /* スマホサイズのコンテナ */
+        .phone-container { 
+            width: 100%; 
+            max-width: 420px; 
+            background-color: var(--bg-color); 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); 
+            min-height: 100vh; 
+            padding-bottom: 70px; 
+        }
+        .app-header { 
+            background: linear-gradient(135deg, #2c3e50, #34495e); 
+            color: white; 
+            padding: 15px; 
+            text-align: center; 
+            font-weight: bold; 
+            font-size: 18px; 
+        }
+        
+        /* ログイン・新規登録画面 */
+        #login-screen { 
+            padding: 25px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            flex-grow: 1; 
+        }
+        .login-title { 
+            text-align: center; 
+            margin-bottom: 15px; 
+            color: #2c3e50; 
+            font-size: 20px;
+        }
+        .login-illustration { 
+            text-align: center; 
+            font-size: 48px; 
+            color: var(--primary-color); 
+            margin-bottom: 20px; 
+        }
+        .form-group { 
+            margin-bottom: 12px; 
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .form-label { 
+            display: block; 
+            font-size: 12px; 
+            font-weight: bold; 
+            margin-bottom: 4px; 
+            color: #555; 
+        }
+        .form-input { 
+            width: 100%; 
+            padding: 11px; 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            background-color: #fff;
+        }
+        .btn-login { 
+            width: 100%; 
+            padding: 12px; 
+            background-color: var(--primary-color); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 5px;
+        }
+        .btn-register {
+            width: 100%; 
+            padding: 12px; 
+            background-color: var(--success-color); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 5px;
+        }
+        .step-badge {
+            display: inline-block;
+            background-color: #e8f8f5;
+            color: #16a085;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .login-hint { 
+            font-size: 12px; 
+            color: #7f8c8d; 
+            text-align: center; 
+            margin-top: 12px; 
+            line-height: 1.5; 
+        }
+        .auth-switch-area {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #dce1e7;
+            text-align: center;
+        }
+        .auth-switch-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* メイン画面・共通 */
+        .user-profile { 
+            background-color: white; 
+            padding: 12px 15px; 
+            display: flex; 
+            align-items: center; 
+            border-bottom: 1px solid #e2e8f0; 
+            justify-content: space-between; 
+        }
+        .user-meta-left { 
+            display: flex; 
+            align-items: center; 
+        }
+        .user-avatar { 
+            width: 40px; 
+            height: 40px; 
+            background-color: #e2e8f0; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 20px; 
+            color: #7f8c8d; 
+            margin-right: 12px; 
+        }
+        .user-info { 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .user-info .kana { 
+            font-size: 11px; 
+            color: #7f8c8d; 
+        }
+        .user-info .name { 
+            font-size: 15px; 
+            font-weight: bold; 
+            color: #2c3e50; 
+        }
+        
+        /* 鍵マーク（ロック状態表示用）のスタイル */
+        .admin-lock-btn { 
+            background: none; 
+            border: none; 
+            color: #b4bfcd; 
+            font-size: 18px; 
+            padding: 5px; 
+            transition: color 0.3s; 
+            pointer-events: none; 
+        }
+        .admin-lock-btn.unlocked { 
+            color: var(--success-color); 
+        }
+
+        .content { 
+            padding: 15px; 
+            flex-grow: 1; 
+        }
+        .content-title { 
+            font-size: 18px; 
+            color: #2c3e50; 
+            margin-bottom: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+        }
+        
+        /* アンケート用サブタブ */
+        .sub-tabs { 
+            display: flex; 
+            background-color: #e2e8f0; 
+            border-radius: 8px; 
+            padding: 4px; 
+            margin-bottom: 15px; 
+        }
+        .sub-tab-item { 
+            flex: 1; 
+            text-align: center; 
+            padding: 8px; 
+            font-size: 13px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            color: #555; 
+            font-weight: 500; 
+        }
+        .sub-tab-item.active { 
+            background-color: white; 
+            color: var(--primary-color); 
+            font-weight: bold; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+        }
+        
+        /* アンケートカード */
+        .survey-card { 
+            background-color: white; 
+            border-radius: 12px; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); 
+            border-left: 4px solid var(--primary-color); 
+        }
+        .card-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            margin-bottom: 8px; 
+            gap: 8px;
+        }
+        .survey-title { 
+            font-size: 15px; 
+            font-weight: bold; 
+            color: #333; 
+            line-height: 1.4; 
+        }
+        .badge { 
+            font-size: 10px; 
+            padding: 3px 8px; 
+            border-radius: 20px; 
+            font-weight: bold; 
+            white-space: nowrap; 
+        }
+        .badge-waiting { background-color: #ebf5ff; color: #1e40af; }
+        .badge-done { background-color: #ecfdf5; color: #065f46; }
+        .badge-expired { background-color: #fef2f2; color: #991b1b; }
+        
+        .survey-desc { 
+            font-size: 13px; 
+            color: #666; 
+            margin-bottom: 10px; 
+            line-height: 1.5; 
+            white-space: pre-wrap;      /* ★改行とスペースをそのまま反映 */
+            word-break: break-word;     /* ★長いURLなどが枠からはみ出ないように折り返す */
+        }
+        .survey-meta { 
+            font-size: 11px; 
+            color: #999; 
+            margin-bottom: 12px; 
+        }
+        .btn-link { 
+            width: 100%; 
+            padding: 10px; 
+            background-color: #f8fafc; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 8px; 
+            color: #475569; 
+            font-size: 13px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            text-align: center; 
+        }
+        .empty-msg { 
+            text-align: center; 
+            color: #999; 
+            font-size: 14px; 
+            padding: 40px 0; 
+        }
+
+        /* タグ選択UI（マイページ・アンケート作成共通） */
+        .tag-group-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #64748b;
+            margin: 10px 0 6px;
+        }
+        .tag-chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .tag-chip {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        .tag-chip.selected {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+        .tag-badge-mini {
+            display: inline-block;
+            font-size: 10px;
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+        .tag-badge-target {
+            background-color: #fff7ed;
+            color: #c2410c;
+            border-color: #fed7aa;
+        }
+
+        /* 管理系・マイページカード用スタイル */
+        .admin-card { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); 
+            margin-bottom: 15px; 
+        }
+        .btn-submit { 
+            width: 100%; 
+            padding: 12px; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 5px; 
+        }
+        .member-item { 
+            display: flex; 
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px 0; 
+            border-bottom: 1px solid #f1f5f9; 
+        }
+        .member-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* 下部ナビゲーションバー（4タブ構成） */
+        .bottom-nav { 
+            position: absolute; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 60px; 
+            background-color: white; 
+            border-top: 1px solid #e2e8f0; 
+            display: flex; 
+            z-index: 10; 
+        }
+        .nav-item { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            color: #94a3b8; 
+            cursor: pointer; 
+            font-size: 10px; 
+            font-weight: 500; 
+        }
+        .nav-item i { 
+            font-size: 18px; 
+            margin-bottom: 3px; 
+        }
+        .nav-item.active { 
+            color: var(--primary-color); 
+            font-weight: bold; 
+        }
+        
+        /* 全画面モーダル */
+        .modal { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: white; 
+            z-index: 100; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .modal-header { 
+            background-color: #2c3e50; 
+            color: white; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .modal-title { 
+            font-weight: bold; 
+            font-size: 15px; 
+        }
+        .btn-close-modal { 
+            background-color: var(--success-color); 
+            color: white; 
+            border: none; 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            font-size: 12px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        .modal-body { 
+            flex-grow: 1; 
+            width: 100%; 
+            height: 100%; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <header class="app-header">
+            <div class="logo"><i class="fa-solid fa-file-lines"></i> Project COOP</div>
+        </header>
+
+        <!-- ログイン・初回登録画面 -->
+        <div id="login-screen">
+            
+            <!-- ① ログインフォーム -->
+            <div id="login-form-box">
+                <h2 class="login-title">ログイン</h2>
+                <div class="login-illustration"><i class="fa-solid fa-user-check"></i></div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">苗字（漢字）</label>
+                        <input type="text" class="form-input" placeholder="山田" id="login-lastname">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">氏名（下の名前）</label>
+                        <input type="text" class="form-input" placeholder="太郎" id="login-firstname">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">個人パスワード</label>
+                    <input type="password" class="form-input" placeholder="初回登録時に設定したパスワード" id="login-password">
+                </div>
+                
+                <button class="btn-login" onclick="login()">ログイン</button>
+                <p class="login-hint">※初回登録済みの「苗字」「氏名」「パスワード」を<br>入力してください。</p>
+
+                <div class="auth-switch-area">
+                    <p style="font-size: 12px; color: #666; margin-bottom: 5px;">初めて利用される方はこちら</p>
+                    <button type="button" class="auth-switch-btn" onclick="toggleAuthMode('register-step1')">初回スタッフ登録を行う</button>
+                </div>
+            </div>
+
+            <!-- ② 初回登録 ステップ1：基本情報・合言葉入力 -->
+            <div id="register-step1-box" style="display: none;">
+                <div style="text-align: center;"><span class="step-badge">STEP 1 / 2 ： 基本情報の確認</span></div>
+                <h2 class="login-title">初回スタッフ登録</h2>
+                
+                <form onsubmit="proceedToPasswordSetup(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">学部</label>
+                            <input type="text" class="form-input" placeholder="経済学部" id="reg-faculty" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">学科</label>
+                            <input type="text" class="form-input" placeholder="経済学科" id="reg-dept" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">苗字（漢字）</label>
+                            <input type="text" class="form-input" placeholder="山田" id="reg-lastname" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">苗字（ふりがな）</label>
+                            <input type="text" class="form-input" placeholder="やまだ" id="reg-lastkana" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">氏名（漢字）</label>
+                            <input type="text" class="form-input" placeholder="太郎" id="reg-firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">氏名（ふりがな）</label>
+                            <input type="text" class="form-input" placeholder="たろう" id="reg-firstkana" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">団体共通の合言葉</label>
+                        <input type="password" class="form-input" placeholder="共有された合言葉を入力" id="reg-secret" required>
+                    </div>
+
+                    <button type="submit" class="btn-register" id="btn-step1-next">次へ（個人パスワードの設定）</button>
+                </form>
+
+                <div class="auth-switch-area">
+                    <button type="button" class="auth-switch-btn" onclick="toggleAuthMode('login')">← ログイン画面に戻る</button>
+                </div>
+            </div>
+
+            <!-- ③ 初回登録 ステップ2：各自のパスワード作成 -->
+            <div id="register-step2-box" style="display: none;">
+                <div style="text-align: center;"><span class="step-badge">STEP 2 / 2 ： パスワード作成</span></div>
+                <h2 class="login-title">ログイン用パスワード設定</h2>
+                <div class="login-illustration" style="color: var(--success-color); font-size: 44px; margin-bottom: 12px;"><i class="fa-solid fa-key"></i></div>
+                <p style="font-size: 13px; color: #555; text-align: center; margin-bottom: 15px; line-height: 1.5;">
+                    基本情報の確認が完了しました。<br>次回からログインに使う<strong>あなた専用のパスワード</strong>を設定してください。
+                </p>
+
+                <form onsubmit="completeRegistration(event)">
+                    <div class="form-group">
+                        <label class="form-label">新しいパスワード（4文字以上）</label>
+                        <input type="password" class="form-input" placeholder="任意のパスワードを入力" id="new-user-pass" minlength="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">パスワード（確認用・再入力）</label>
+                        <input type="password" class="form-input" placeholder="確認のためもう一度入力" id="new-user-pass-confirm" minlength="4" required>
+                    </div>
+                    <button type="submit" class="btn-register" id="btn-step2-complete">登録を完了してログイン</button>
+                </form>
+
+                <div class="auth-switch-area">
+                    <button type="button" class="auth-switch-btn" onclick="toggleAuthMode('register-step1')">← 基本情報の入力に戻る</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- メイン画面 -->
+        <div id="main-screen" style="display: none; flex-direction: column; flex-grow: 1;">
+            
+            <div class="user-profile">
+                <div class="user-meta-left">
+                    <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+                    <div class="user-info">
+                        <span class="kana" id="user-kana">---</span>
+                        <span class="name" id="user-name">ゲスト ユーザー</span>
+                    </div>
+                </div>
+                <div class="admin-lock-btn" id="lock-icon">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+            </div>
+
+            <!-- ① アンケート一覧セクション -->
+            <div id="section-survey-list" class="content">
+                <h2 class="content-title"><i class="fa-regular fa-list-alt"></i> アンケート一覧</h2>
+                <div class="sub-tabs">
+                    <div class="sub-tab-item active" id="sub-tab-waiting" onclick="switchSubTab('waiting')">募集中</div>
+                    <div class="sub-tab-item" id="sub-tab-done" onclick="switchSubTab('done')">回答済み</div>
+                    <div class="sub-tab-item" id="sub-tab-expired" onclick="switchSubTab('expired')">期限切れ</div>
+                </div>
+                <div id="survey-list-container"></div>
+            </div>
+
+            <!-- ② 新規アンケート登録セクション -->
+            <div id="section-survey-create" class="content" style="display: none;">
+                <h2 class="content-title"><i class="fa-solid fa-plus-circle"></i> 新規アンケート登録</h2>
+                <div class="admin-card">
+                    <form id="survey-form" onsubmit="addSurvey(event)">
+                        <div class="form-group">
+                            <label class="form-label">アンケートタイトル</label>
+                            <input type="text" id="form-title" class="form-input" placeholder="【全員対象】夏企画出欠アンケート" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">説明文</label>
+                            <textarea id="form-desc" class="form-input" rows="3" placeholder="企画の出欠について回答をお願いします。" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">GoogleフォームURL</label>
+                            <input type="url" id="form-url" class="form-input" placeholder="https://docs.google.com/forms/..." required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">回答期限</label>
+                            <input type="datetime-local" id="form-deadline" class="form-input" required>
+                        </div>
+
+                        <!-- ★追加：対象タグ絞り込み設定 -->
+                        <div class="form-group" style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                            <label class="form-label"><i class="fa-solid fa-tags"></i> 配信対象の限定（タグ選択）</label>
+                            <p style="font-size: 11px; color: #64748b; margin-bottom: 8px;">
+                                ※何も選択しない場合は<strong>「全員対象」</strong>になります。タグを選択すると、いずれかのタグを持つ人にだけ表示されます。
+                            </p>
+                            <div class="tag-group-title">学年で絞る</div>
+                            <div class="tag-chip-container" id="survey-grade-chips"></div>
+                            <div class="tag-group-title">所属部で絞る</div>
+                            <div class="tag-chip-container" id="survey-dept-chips"></div>
+                        </div>
+
+                        <button type="submit" class="btn-submit" style="background-color: var(--primary-color);">アンケートを公開する</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ③ スタッフ名簿管理セクション -->
+            <div id="section-member-list" class="content" style="display: none;">
+                <h2 class="content-title"><i class="fa-solid fa-users"></i> スタッフ名簿管理</h2>
+                <div class="admin-card">
+                    <h3 style="font-size:14px; margin-bottom:10px; color:#555;"><i class="fa-solid fa-user-plus"></i> 管理者による新規スタッフ追加</h3>
+                    <form id="member-form" onsubmit="addMember(event)">
+                        <div class="form-group">
+                            <input type="text" id="member-name" class="form-input" placeholder="氏名（漢字：山田太郎）" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="member-kana" class="form-input" placeholder="ふりがな（やまだたろう）" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="member-dept" class="form-input" placeholder="学部学科（経済学部経済学科）" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="member-pass" class="form-input" placeholder="初期ログインパスワード" required>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background-color: var(--success-color);">名簿に新規追加する</button>
+                    </form>
+                </div>
+                
+                <div class="admin-card" style="margin-top: 15px;">
+                    <h3 style="font-size:14px; margin-bottom:10px; color:#555;"><i class="fa-solid fa-address-book"></i> 登録メンバー一覧</h3>
+                    <div id="members-container" style="max-height: 280px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+            <!-- ④ ★新規追加：マイページ（個人ページ）セクション -->
+            <div id="section-mypage" class="content" style="display: none;">
+                <h2 class="content-title"><i class="fa-solid fa-id-card"></i> マイページ</h2>
+                
+                <div class="admin-card">
+                    <h3 style="font-size:14px; margin-bottom:10px; color:#555;"><i class="fa-solid fa-circle-user"></i> プロフィール情報</h3>
+                    <div style="font-size: 13px; line-height: 1.8; color: #333;">
+                        <div><strong>氏名：</strong><span id="mypage-name">---</span>（<span id="mypage-kana">---</span>）</div>
+                        <div><strong>所属：</strong><span id="mypage-dept">---</span></div>
+                        <div><strong>現在のタグ：</strong><span id="mypage-current-tags">未設定</span></div>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <h3 style="font-size:14px; margin-bottom:6px; color:#555;"><i class="fa-solid fa-tags"></i> 学年・所属タグの設定</h3>
+                    <p style="font-size: 11px; color: #64748b; margin-bottom: 10px;">
+                        該当する学年と所属（複数選択可）をタップして保存してください。あなたの対象アンケートが自動で表示されるようになります。
+                    </p>
+
+                    <div class="tag-group-title">学年（1つ選択）</div>
+                    <div class="tag-chip-container" id="mypage-grade-chips"></div>
+
+                    <div class="tag-group-title">所属（複数選択可）</div>
+                    <div class="tag-chip-container" id="mypage-dept-chips"></div>
+
+                    <button type="button" class="btn-submit" id="btn-save-tags" style="background-color: var(--success-color); margin-top: 12px;" onclick="saveMyTags()">
+                        <i class="fa-solid fa-check"></i> タグ設定を保存する
+                    </button>
+                </div>
+
+                <div style="text-align: center; margin-top: 15px;">
+                    <button type="button" onclick="logout()" style="background: none; border: 1px solid #cbd5e1; color: #64748b; padding: 8px 20px; border-radius: 8px; font-size: 12px; cursor: pointer;">
+                        <i class="fa-solid fa-right-from-bracket"></i> ログアウトする
+                    </button>
+                </div>
+            </div>
+
+            <!-- 下部ナビゲーション（4タブ） -->
+            <nav class="bottom-nav">
+                <div class="nav-item active" id="nav-list" onclick="switchSection('list')">
+                    <i class="fa-regular fa-file-lines"></i>アンケート
+                </div>
+                <div class="nav-item" id="nav-create" onclick="switchSection('create')">
+                    <i class="fa-solid fa-circle-plus"></i>作成
+                </div>
+                <div class="nav-item" id="nav-members" onclick="switchSection('members')">
+                    <i class="fa-solid fa-users-gear"></i>名簿管理
+                </div>
+                <div class="nav-item" id="nav-mypage" onclick="switchSection('mypage')">
+                    <i class="fa-solid fa-user-tag"></i>マイページ
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div id="form-modal" class="modal" style="display: none;">
+        <div class="modal-header">
+            <span class="modal-title">アンケート回答画面</span>
+            <button class="btn-close-modal" onclick="closeFormModal(true)"><i class="fa-solid fa-xmark"></i> 回答を完了して閉じる</button>
+        </div>
+        <div class="modal-body">
+            <iframe id="modal-iframe" src="" width="100%" height="100%" frameborder="0">読み込み中...</iframe>
+        </div>
+    </div>
+
+    <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbys-W0XuUbqqX6WIjzDDKCd8hxHWwZ__WwY8WLkEmGVqZ3Qm4xhGCdNESeXOTW1jblEGQ/exec";
+
+        // 団体共通の合言葉 ＆ 名簿管理パスワード
+        //☆引継ぎ箇所
+        // ★団体共通の合言葉（初回スタッフ登録時に使用）
+        const REGISTER_SECRET = "coop2026";
+
+        // ★名簿管理画面のロック解除パスワード（管理者用）
+        const MEMBER_PASSWORD = "hao0715";
+
+        // ★選択できる学年タグ・所属タグの一覧（必要に応じて自由に書き換えてください）
+        //☆引継ぎ箇所
+        const GRADE_TAGS = ["1年", "2年", "3年", "4年"];
+        const DEPT_TAGS = ["編集部", "メディア部", "多摩", "都心", "地域―広報フリマ班", "地域―パンフレット班", "地域―装飾班", "地域―イベント班", "地域―COOP出店班", "白門―広報班", "白門―受付班", "白門―警会班", "白門―控え室班", "白門―チケット班", "WP―広申班", "WP―ゲーム班", "WP―イベント班", "WP―会装班", "WP―受付班"];
+
+        let currentUser = "";       
+        let displayUser = "";       
+        let currentMemberObj = null; // ログイン中メンバーの全データ（name, kana, department, tags）
+        let currentSubTab = "waiting"; 
+        let activeSurveyId = null;
+        let globalCachedData = null; 
+        let isMemberUnlocked = false;
+        let pendingRegData = null;
+
+        function normalizeStr(str) {
+            return (str || "").replace(/[\s ]+/g, "").trim();
+        }
+
+        // タグ文字列（"2年,広報部"）を配列に変換
+        function parseTags(tagStr) {
+            if (!tagStr) return [];
+            return String(tagStr).split(',').map(t => t.trim()).filter(t => t !== "");
+        }
+
+        // 画面モード切り替え（ログイン / 登録ステップ1 / 登録ステップ2）
+        function toggleAuthMode(mode) {
+            document.getElementById('login-form-box').style.display = (mode === 'login') ? 'block' : 'none';
+            document.getElementById('register-step1-box').style.display = (mode === 'register-step1') ? 'block' : 'none';
+            document.getElementById('register-step2-box').style.display = (mode === 'register-step2') ? 'block' : 'none';
+        }
+
+        // 初回登録 ステップ1
+        async function proceedToPasswordSetup(event) {
+            event.preventDefault();
+            const faculty = normalizeStr(document.getElementById('reg-faculty').value);
+            const dept = normalizeStr(document.getElementById('reg-dept').value);
+            const lastName = normalizeStr(document.getElementById('reg-lastname').value);
+            const lastKana = normalizeStr(document.getElementById('reg-lastkana').value);
+            const firstName = normalizeStr(document.getElementById('reg-firstname').value);
+            const firstKana = normalizeStr(document.getElementById('reg-firstkana').value);
+            const secret = document.getElementById('reg-secret').value.trim();
+
+            if (secret !== REGISTER_SECRET) {
+                alert('団体共通の合言葉が正しくありません。担当者に確認してください。');
+                return;
+            }
+
+            const fullName = lastName + firstName;
+            const fullKana = lastKana + firstKana;
+            const fullDept = faculty + dept;
+
+            const nextBtn = document.getElementById('btn-step1-next');
+            nextBtn.disabled = true;
+            nextBtn.textContent = "名簿を確認中...";
+
+            try {
+                const res = await fetch(GAS_URL);
+                globalCachedData = await res.json();
+                const members = globalCachedData.members || [];
+
+                const isDuplicate = members.some(m => normalizeStr(m.name) === fullName);
+                if (isDuplicate) {
+                    alert(`「${lastName} ${firstName}」さんはすでに登録されています。\nログイン画面からパスワードを入力してログインしてください。`);
+                    document.getElementById('login-lastname').value = lastName;
+                    document.getElementById('login-firstname').value = firstName;
+                    toggleAuthMode('login');
+                    return;
+                }
+
+                pendingRegData = { name: fullName, kana: fullKana, department: fullDept };
+                toggleAuthMode('register-step2');
+
+            } catch (error) {
+                console.error(error);
+                alert('通信エラーが発生しました。時間をおいて再度お試しください。');
+            } finally {
+                nextBtn.disabled = false;
+                nextBtn.textContent = "次へ（個人パスワードの設定）";
+            }
+        }
+
+        // 初回登録 ステップ2
+        async function completeRegistration(event) {
+            event.preventDefault();
+            if (!pendingRegData) return toggleAuthMode('register-step1');
+
+            const pass = document.getElementById('new-user-pass').value;
+            const passConfirm = document.getElementById('new-user-pass-confirm').value;
+
+            if (pass !== passConfirm) {
+                alert('確認用パスワードが一致しません。もう一度入力してください。');
+                return;
+            }
+
+            const completeBtn = document.getElementById('btn-step2-complete');
+            completeBtn.disabled = true;
+            completeBtn.textContent = "登録処理中...";
+
+            try {
+                const newMember = {
+                    type: "addMember",
+                    name: pendingRegData.name,
+                    kana: pendingRegData.kana,
+                    department: pendingRegData.department,
+                    password: pass,
+                    tags: ""
+                };
+
+                await fetch(GAS_URL, {
+                    method: "POST",
+                    body: JSON.stringify(newMember)
+                });
+
+                if (!globalCachedData.members) globalCachedData.members = [];
+                globalCachedData.members.push(newMember);
+
+                alert(`初回登録が完了しました！\n続けてマイページで「学年」や「所属部」のタグを設定できます。`);
+                pendingRegData = null;
+                enterMainScreen(newMember);
+                switchSection('mypage'); // 初回登録直後はタグ設定のためマイページを開く
+
+            } catch (error) {
+                console.error(error);
+                alert('登録中に通信エラーが発生しました。再度お試しください。');
+            } finally {
+                completeBtn.disabled = false;
+                completeBtn.textContent = "登録を完了してログイン";
+            }
+        }
+
+        // ログイン処理
+        async function login() {
+            const inputLast = normalizeStr(document.getElementById('login-lastname').value);
+            const inputFirst = normalizeStr(document.getElementById('login-firstname').value);
+            const inputPass = document.getElementById('login-password').value;
+
+            if (!inputLast || !inputFirst || !inputPass) {
+                return alert('「苗字」「氏名」「パスワード」をすべて入力してください。');
+            }
+            
+            const targetFullName = inputLast + inputFirst;
+            const loginBtn = document.querySelector('.btn-login');
+            loginBtn.disabled = true; 
+            loginBtn.textContent = "認証中...";
+
+            try {
+                const response = await fetch(GAS_URL);
+                globalCachedData = await response.json();
+                const members = globalCachedData.members || [];
+
+                const foundMember = members.find(m => 
+                    normalizeStr(m.name) === targetFullName && 
+                    String(m.password || "") === inputPass
+                );
+
+                if (!foundMember) {
+                    alert('ログインに失敗しました。\n苗字・氏名、またはパスワードが正しくありません。');
+                    loginBtn.disabled = false; 
+                    loginBtn.textContent = "ログイン";
+                    return;
+                }
+
+                enterMainScreen(foundMember);
+            } catch (error) {
+                console.error(error);
+                alert('通信エラーが発生しました。GASのURLを確認してください。');
+                loginBtn.disabled = false; 
+                loginBtn.textContent = "ログイン";
+            }
+        }
+
+        // ログアウト処理
+        function logout() {
+            if (!confirm('ログアウトしますか？')) return;
+            currentMemberObj = null;
+            currentUser = "";
+            displayUser = "";
+            isMemberUnlocked = false;
+            document.getElementById('lock-icon').innerHTML = '<i class="fa-solid fa-lock"></i>';
+            document.getElementById('lock-icon').classList.remove('unlocked');
+            document.getElementById('login-password').value = "";
+            document.getElementById('main-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            toggleAuthMode('login');
+        }
+
+        // メイン画面への遷移共通処理
+        function enterMainScreen(member) {
+            currentMemberObj = member;
+            displayUser = member.name; 
+            currentUser = `${member.name}(${member.department})`; 
+
+            document.getElementById('user-kana').textContent = member.department;
+            document.getElementById('user-name').textContent = displayUser + " さん";
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-screen').style.display = 'flex';
+
+            initSurveyTagChips();
+            renderMyPage();
+            renderSurveysFromData();
+            renderMembersFromData();
+        }
+
+        // ★タグチップ生成用ヘルパー
+        function createTagChips(containerId, tagList, selectedTags, singleSelect = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+            tagList.forEach(tag => {
+                const chip = document.createElement('div');
+                chip.className = 'tag-chip' + (selectedTags.includes(tag) ? ' selected' : '');
+                chip.textContent = tag;
+                chip.dataset.tag = tag;
+                chip.onclick = () => {
+                    if (singleSelect) {
+                        // 学年など1つだけ選ぶ場合は他の選択を解除
+                        const wasSelected = chip.classList.contains('selected');
+                        container.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('selected'));
+                        if (!wasSelected) chip.classList.add('selected');
+                    } else {
+                        chip.classList.toggle('selected');
+                    }
+                };
+                container.appendChild(chip);
+            });
+        }
+
+        // アンケート作成画面のタグチップ初期化
+        function initSurveyTagChips() {
+            createTagChips('survey-grade-chips', GRADE_TAGS, [], false);
+            createTagChips('survey-dept-chips', DEPT_TAGS, [], false);
+        }
+
+        // ★マイページの表示更新
+        function renderMyPage() {
+            if (!currentMemberObj) return;
+            const myTags = parseTags(currentMemberObj.tags);
+
+            document.getElementById('mypage-name').textContent = currentMemberObj.name;
+            document.getElementById('mypage-kana').textContent = currentMemberObj.kana;
+            document.getElementById('mypage-dept').textContent = currentMemberObj.department;
+
+            const tagDisplay = document.getElementById('mypage-current-tags');
+            if (myTags.length === 0) {
+                tagDisplay.innerHTML = '<span style="color:#999;">未設定（下から選択してください）</span>';
+            } else {
+                tagDisplay.innerHTML = myTags.map(t => `<span class="tag-badge-mini">${t}</span>`).join('');
+            }
+
+            createTagChips('mypage-grade-chips', GRADE_TAGS, myTags, true);
+            createTagChips('mypage-dept-chips', DEPT_TAGS, myTags, false);
+        }
+
+        // ★マイページからのタグ保存処理
+        async function saveMyTags() {
+            if (!currentMemberObj) return;
+            const selectedGrades = Array.from(document.querySelectorAll('#mypage-grade-chips .tag-chip.selected')).map(el => el.dataset.tag);
+            const selectedDepts = Array.from(document.querySelectorAll('#mypage-dept-chips .tag-chip.selected')).map(el => el.dataset.tag);
+            const combinedTags = [...selectedGrades, ...selectedDepts].join(',');
+
+            const btn = document.getElementById('btn-save-tags');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 保存中...';
+
+            try {
+                await fetch(GAS_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        type: "updateMemberTags",
+                        name: currentMemberObj.name,
+                        department: currentMemberObj.department,
+                        tags: combinedTags
+                    })
+                });
+
+                // ローカルのデータも即座に更新
+                currentMemberObj.tags = combinedTags;
+                if (globalCachedData && globalCachedData.members) {
+                    const target = globalCachedData.members.find(m => m.name === currentMemberObj.name && m.department === currentMemberObj.department);
+                    if (target) target.tags = combinedTags;
+                }
+
+                renderMyPage();
+                renderSurveysFromData();
+                alert('マイページのタグ設定を保存しました！');
+            } catch (e) {
+                console.error(e);
+                alert('タグの保存に失敗しました。通信状況を確認してください。');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> タグ設定を保存する';
+            }
+        }
+
+        // セクション（下部ナビゲーション）切り替え
+        function switchSection(target) {
+            if (target === 'members' && !isMemberUnlocked) {
+                const inputPass = prompt("名簿管理を開くには管理者パスワードが必要です：");
+                if (inputPass === MEMBER_PASSWORD) {
+                    isMemberUnlocked = true;
+                    document.getElementById('lock-icon').innerHTML = '<i class="fa-solid fa-lock-open"></i>';
+                    document.getElementById('lock-icon').classList.add('unlocked');
+                    alert("認証しました。名簿管理画面を開きます。");
+                } else {
+                    if (inputPass !== null) alert("パスワードが違います。");
+                    return;
+                }
+            }
+
+            document.getElementById('section-survey-list').style.display = 'none';
+            document.getElementById('section-survey-create').style.display = 'none';
+            document.getElementById('section-member-list').style.display = 'none';
+            document.getElementById('section-mypage').style.display = 'none';
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            if (target === 'list') {
+                document.getElementById('section-survey-list').style.display = 'block';
+                document.getElementById('nav-list').classList.add('active');
+                refreshData();
+            } else if (target === 'create') {
+                document.getElementById('section-survey-create').style.display = 'block';
+                document.getElementById('nav-create').classList.add('active');
+            } else if (target === 'members') {
+                document.getElementById('section-member-list').style.display = 'block';
+                document.getElementById('nav-members').classList.add('active');
+                refreshData();
+            } else if (target === 'mypage') {
+                document.getElementById('section-mypage').style.display = 'block';
+                document.getElementById('nav-mypage').classList.add('active');
+                renderMyPage();
+            }
+        }
+
+        function switchSubTab(tabType) {
+            currentSubTab = tabType;
+            document.querySelectorAll('.sub-tab-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`sub-tab-${tabType}`).classList.add('active');
+            renderSurveysFromData();
+        }
+
+        async function refreshData() {
+            try {
+                const response = await fetch(GAS_URL);
+                globalCachedData = await response.json();
+                // 最新データから自分のタグ情報も同期
+                if (currentMemberObj && globalCachedData.members) {
+                    const latestMe = globalCachedData.members.find(m => m.name === currentMemberObj.name && m.department === currentMemberObj.department);
+                    if (latestMe) currentMemberObj.tags = latestMe.tags;
+                }
+                renderSurveysFromData();
+                renderMembersFromData();
+            } catch (e) { console.error(e); }
+        }
+
+        // ★対象タグによるフィルタリングを含めたアンケート一覧描画
+        function renderSurveysFromData() {
+            const listContainer = document.getElementById('survey-list-container');
+            if (!globalCachedData || !globalCachedData.surveys) return;
+            const surveys = globalCachedData.surveys;
+            const userHistory = JSON.parse(localStorage.getItem(`history_${currentUser}`) || '[]');
+            const myTags = currentMemberObj ? parseTags(currentMemberObj.tags) : [];
+            const now = new Date();
+
+            const filtered = surveys.filter(s => {
+                // 1. 対象タグの判定（targetTagsが空なら全員対象、指定がある場合は自分のタグと1つでも一致すれば対象）
+                const targetTagList = parseTags(s.targetTags);
+                const isTargetUser = (targetTagList.length === 0) || targetTagList.some(t => myTags.includes(t));
+                if (!isTargetUser) return false;
+
+                // 2. 期限・回答済みステータスの判定
+                const deadline = new Date(s.deadline);
+                const isExpired = now > deadline;
+                const isDone = userHistory.includes(s.id);
+                if (currentSubTab === 'done') return isDone;
+                if (currentSubTab === 'expired') return isExpired && !isDone;
+                if (currentSubTab === 'waiting') return !isExpired && !isDone;
+            });
+
+            listContainer.innerHTML = "";
+            if(filtered.length === 0) {
+                listContainer.innerHTML = `<p class="empty-msg">対象のアンケートはありません</p>`;
+                return;
+            }
+
+            filtered.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'survey-card';
+                let badgeClass = 'badge-waiting'; let badgeText = '未回答'; let buttonText = '<i class="fa-regular fa-file-lines"></i> 画面内で回答する';
+                if(currentSubTab === 'done') { badgeClass = 'badge-done'; badgeText = '回答済み'; buttonText = '<i class="fa-solid fa-arrow-rotate-right"></i> 再回答する'; }
+                if(currentSubTab === 'expired') { badgeClass = 'badge-expired'; badgeText = '期限切れ'; buttonText = '<i class="fa-regular fa-file-lines"></i> 遅れて回答する'; }
+
+                // 対象タグのバッジ表示
+                const targetTagList = parseTags(s.targetTags);
+                const targetHtml = targetTagList.length === 0
+                    ? `<span class="tag-badge-mini">全員対象</span>`
+                    : targetTagList.map(t => `<span class="tag-badge-mini tag-badge-target"><i class="fa-solid fa-tag"></i> ${t}</span>`).join('');
+
+                card.innerHTML = `
+                    <div class="card-header"><h3 class="survey-title">${s.title}</h3><span class="badge ${badgeClass}">${badgeText}</span></div>
+                    <div style="margin-bottom: 8px;">${targetHtml}</div>
+                    <p class="survey-desc">${s.desc}</p>
+                    <div class="survey-meta"><i class="fa-regular fa-clock"></i> 締切: ${s.deadline.replace('T', ' ')}</div>
+                    <button class="btn-link" onclick="openFormModal('${s.url}', '${s.id}')">${buttonText}</button>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function renderMembersFromData() {
+            const membersContainer = document.getElementById('members-container');
+            if (!globalCachedData || !globalCachedData.members) return;
+            const members = globalCachedData.members;
+            membersContainer.innerHTML = "";
+            if (members.length === 0) {
+                membersContainer.innerHTML = '<p class="empty-msg">登録者がいません</p>';
+                return;
+            }
+            members.forEach(m => {
+                const item = document.createElement('div');
+                item.className = 'member-item';
+                const memberTags = parseTags(m.tags);
+                const tagsHtml = memberTags.length > 0
+                    ? `<div style="margin-top:2px;">${memberTags.map(t => `<span class="tag-badge-mini">${t}</span>`).join('')}</div>`
+                    : `<div style="font-size:10px; color:#aaa;">タグ未設定</div>`;
+
+                item.innerHTML = `
+                    <div class="member-item-top">
+                        <div><span style="font-weight:bold; font-size:14px;">${m.name}</span><span style="font-size:11px; color:#888; margin-left:5px;">(${m.kana})</span></div>
+                        <div style="font-size:12px; color:#666;"><i class="fa-solid fa-graduation-cap"></i> ${m.department}</div>
+                    </div>
+                    ${tagsHtml}
+                `;
+                membersContainer.appendChild(item);
+            });
+        }
+
+        // ★アンケート新規追加（選択された対象タグも送信）
+        async function addSurvey(event) {
+            event.preventDefault();
+            const title = document.getElementById('form-title').value;
+            const desc = document.getElementById('form-desc').value;
+            let url = document.getElementById('form-url').value;
+            const deadline = document.getElementById('form-deadline').value;
+            if (url.includes('viewform') && !url.includes('embedded=true')) { url = url.split('?')[0] + '?embedded=true'; }
+
+            const selectedGrades = Array.from(document.querySelectorAll('#survey-grade-chips .tag-chip.selected')).map(el => el.dataset.tag);
+            const selectedDepts = Array.from(document.querySelectorAll('#survey-dept-chips .tag-chip.selected')).map(el => el.dataset.tag);
+            const targetTags = [...selectedGrades, ...selectedDepts].join(',');
+
+            const btn = event.target.querySelector('.btn-submit');
+            btn.disabled = true; btn.textContent = "公開処理中...";
+            try {
+                await fetch(GAS_URL, { 
+                    method: "POST", 
+                    body: JSON.stringify({ 
+                        type: "addSurvey", 
+                        id: 'id_' + Date.now(), 
+                        title, 
+                        desc, 
+                        url, 
+                        deadline,
+                        targetTags
+                    }) 
+                });
+                alert(targetTags ? `対象（${targetTags}）にアンケートを公開しました！` : '全員対象で新しいアンケートを公開しました！');
+                document.getElementById('survey-form').reset();
+                initSurveyTagChips(); // タグ選択をリセット
+                switchSection('list');
+            } catch (e) { alert('登録に失敗しました。'); } finally { btn.disabled = false; btn.textContent = "アンケートを公開する"; }
+        }
+
+        async function addMember(event) {
+            event.preventDefault();
+            const name = normalizeStr(document.getElementById('member-name').value);
+            const kana = normalizeStr(document.getElementById('member-kana').value);
+            const department = normalizeStr(document.getElementById('member-dept').value);
+            const password = document.getElementById('member-pass').value;
+
+            const btn = event.target.querySelector('.btn-submit');
+            btn.disabled = true; btn.textContent = "名簿登録中...";
+            try {
+                await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "addMember", name, kana, department, password, tags: "" }) });
+                alert(`${name} さんを新しく名簿に登録しました！`);
+                document.getElementById('member-form').reset();
+                refreshData();
+            } catch (e) { alert('スタッフの追加に失敗しました。'); } finally { btn.disabled = false; btn.textContent = "名簿に新規追加する"; }
+        }
+
+        function openFormModal(url, id) { activeSurveyId = id; const modal = document.getElementById('form-modal'); const iframe = document.getElementById('modal-iframe'); iframe.src = url; modal.style.display = 'flex'; }
+        async function closeFormModal(isDone) { const modal = document.getElementById('form-modal'); const iframe = document.getElementById('modal-iframe'); modal.style.display = 'none'; iframe.src = ""; if (isDone && activeSurveyId) { const userHistory = JSON.parse(localStorage.getItem(`history_${currentUser}`) || '[]'); if (!userHistory.includes(activeSurveyId)) { userHistory.push(activeSurveyId); } localStorage.setItem(`history_${currentUser}`, JSON.stringify(userHistory)); try { await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "addHistory", user: currentUser, surveyId: activeSurveyId }) }); } catch (e) {} alert('回答を完了しました！'); } activeSurveyId = null; refreshData(); }
+    </script>
+</body>
+</html>

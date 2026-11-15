@@ -1127,8 +1127,12 @@
                 const isTargetUser = (targetTagList.length === 0) || targetTagList.some(t => myTags.includes(t));
                 if (!isTargetUser) return false;
 
-                // 2. 期限・回答済みステータスの判定
+                // ★追加：回答期限から1か月（30日）経過していたら非表示にする
                 const deadline = new Date(s.deadline);
+                const oneMonthAfter = new Date(deadline.getTime() + 30 * 24 * 60 * 60 * 1000);
+                if (now > oneMonthAfter) return false;
+
+                // 2. 期限・回答済みステータスの判定
                 const isExpired = now > deadline;
                 const isDone = userHistory.includes(s.id);
                 if (currentSubTab === 'done') return isDone;

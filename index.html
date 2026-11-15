@@ -943,6 +943,9 @@
             displayUser = member.name; 
             currentUser = `${member.name}(${member.department})`; 
 
+            // ★追加：ログイン状態をブラウザに記憶させる
+            localStorage.setItem('coop_saved_user', JSON.stringify(member));
+
             document.getElementById('user-kana').textContent = member.department;
             document.getElementById('user-name').textContent = displayUser + " さん";
             

@@ -925,6 +925,10 @@
         // ログアウト処理
         function logout() {
             if (!confirm('ログアウトしますか？')) return;
+
+            // ★追加：記憶していたログイン情報を削除する
+            localStorage.removeItem('coop_saved_user');
+
             currentMemberObj = null;
             currentUser = "";
             displayUser = "";
@@ -1244,6 +1248,23 @@
 
         function openFormModal(url, id) { activeSurveyId = id; const modal = document.getElementById('form-modal'); const iframe = document.getElementById('modal-iframe'); iframe.src = url; modal.style.display = 'flex'; }
         async function closeFormModal(isDone) { const modal = document.getElementById('form-modal'); const iframe = document.getElementById('modal-iframe'); modal.style.display = 'none'; iframe.src = ""; if (isDone && activeSurveyId) { const userHistory = JSON.parse(localStorage.getItem(`history_${currentUser}`) || '[]'); if (!userHistory.includes(activeSurveyId)) { userHistory.push(activeSurveyId); } localStorage.setItem(`history_${currentUser}`, JSON.stringify(userHistory)); try { await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "addHistory", user: currentUser, surveyId: activeSurveyId }) }); } catch (e) {} alert('回答を完了しました！'); } activeSurveyId = null; refreshData(); }
+
+        // ★追加：ページ読み込み時の自動ログイン処理
+        window.addEventListener('DOMContentLoaded', async () => {
+            const savedUserJson = localStorage.getItem('coop_saved_user');
+            if (savedUserJson) {
+                try {
+                    const savedMember = JSON.parse(savedUserJson);
+                    enterMainScreen(savedMember); // まず保存データで即座に画面を開く
+                    await refreshData();          // 裏側で最新のアンケート・タグ情報を同期
+                    renderMyPage();
+                } catch (e) {
+                    console.error(e);
+                    localStorage.removeItem('coop_saved_user');
+                }
+            }
+        });
+
     </script>
 </body>
 </html>

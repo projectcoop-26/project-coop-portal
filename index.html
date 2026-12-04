@@ -1117,22 +1117,26 @@
             const listContainer = document.getElementById('survey-list-container');
             if (!globalCachedData || !globalCachedData.surveys) return;
             const surveys = globalCachedData.surveys;
-            const userHistory = JSON.parse(localStorage.getItem(`history_${currentUser}`) || '[]');
+
+            // ★修正：ローカル履歴とスプレッドシート（GAS）の履歴を合体させて全端末で同期
+            const localHistory = JSON.parse(localStorage.getItem(`history_${currentUser}`) || '[]');
+            const remoteHistory = (globalCachedData.histories || [])
+                .filter(h => h.user === currentUser)
+                .map(h => h.surveyId);
+            const userHistory = Array.from(new Set([...localHistory, ...remoteHistory]));
+
             const myTags = currentMemberObj ? parseTags(currentMemberObj.tags) : [];
             const now = new Date();
 
             const filtered = surveys.filter(s => {
-                // 1. 対象タグの判定（targetTagsが空なら全員対象、指定がある場合は自分のタグと1つでも一致すれば対象）
                 const targetTagList = parseTags(s.targetTags);
                 const isTargetUser = (targetTagList.length === 0) || targetTagList.some(t => myTags.includes(t));
                 if (!isTargetUser) return false;
 
-                // ★追加：回答期限から1か月（30日）経過していたら非表示にする
                 const deadline = new Date(s.deadline);
                 const oneMonthAfter = new Date(deadline.getTime() + 30 * 24 * 60 * 60 * 1000);
                 if (now > oneMonthAfter) return false;
 
-                // 2. 期限・回答済みステータスの判定
                 const isExpired = now > deadline;
                 const isDone = userHistory.includes(s.id);
                 if (currentSubTab === 'done') return isDone;
@@ -1153,11 +1157,16 @@
                 if(currentSubTab === 'done') { badgeClass = 'badge-done'; badgeText = '回答済み'; buttonText = '<i class="fa-solid fa-arrow-rotate-right"></i> 再回答する'; }
                 if(currentSubTab === 'expired') { badgeClass = 'badge-expired'; badgeText = '期限切れ'; buttonText = '<i class="fa-regular fa-file-lines"></i> 遅れて回答する'; }
 
-                // 対象タグのバッジ表示
                 const targetTagList = parseTags(s.targetTags);
                 const targetHtml = targetTagList.length === 0
                     ? `<span class="tag-badge-mini">全員対象</span>`
                     : targetTagList.map(t => `<span class="tag-badge-mini tag-badge-target"><i class="fa-solid fa-tag"></i> ${t}</span>`).join('');
+
+                // ★追加：自分が作成したアンケートなら削除ボタンを表示
+                const isCreator = (s.creator && s.creator === currentUser);
+                const deleteBtnHtml = isCreator
+                    ? `<button type="button" onclick="deleteSurvey('${s.id}')" style="margin-top:8px; width:100%; padding:8px; background:#fff1f2; border:1px solid #fecdd3; border-radius:8px; color:#e11d48; font-size:12px; font-weight:bold; cursor:pointer;"><i class="fa-solid fa-trash-can"></i> このアンケートを削除する</button>`
+                    : '';
 
                 card.innerHTML = `
                     <div class="card-header"><h3 class="survey-title">${s.title}</h3><span class="badge ${badgeClass}">${badgeText}</span></div>
@@ -1165,6 +1174,7 @@
                     <p class="survey-desc">${s.desc}</p>
                     <div class="survey-meta"><i class="fa-regular fa-clock"></i> 締切: ${s.deadline.replace('T', ' ')}</div>
                     <button class="btn-link" onclick="openFormModal('${s.url}', '${s.id}')">${buttonText}</button>
+                    ${deleteBtnHtml}
                 `;
                 listContainer.appendChild(card);
             });
@@ -1198,7 +1208,7 @@
             });
         }
 
-        // ★アンケート新規追加（選択された対象タグも送信）
+        // ★アンケート新規追加（選択された対象タグと作成者も送信）
         async function addSurvey(event) {
             event.preventDefault();
             const title = document.getElementById('form-title').value;
@@ -1223,7 +1233,8 @@
                         desc, 
                         url, 
                         deadline,
-                        targetTags
+                        targetTags,
+                        creator: currentUser // ←【変更点2】作成者を記録する1行を追加
                     }) 
                 });
                 alert(targetTags ? `対象（${targetTags}）にアンケートを公開しました！` : '全員対象で新しいアンケートを公開しました！');
@@ -1231,6 +1242,25 @@
                 initSurveyTagChips(); // タグ選択をリセット
                 switchSection('list');
             } catch (e) { alert('登録に失敗しました。'); } finally { btn.disabled = false; btn.textContent = "アンケートを公開する"; }
+        }
+
+        // ←【変更点3】ここから下（deleteSurvey関数）を丸ごと追加
+        async function deleteSurvey(surveyId) {
+            if (!confirm('このアンケートを削除しますか？（元に戻せません）')) return;
+            try {
+                await fetch(GAS_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        type: "deleteSurvey",
+                        id: surveyId
+                    })
+                });
+                alert('アンケートを削除しました。');
+                refreshData();
+            } catch (e) {
+                console.error(e);
+                alert('削除に失敗しました。通信状況を確認してください。');
+            }
         }
 
         async function addMember(event) {
